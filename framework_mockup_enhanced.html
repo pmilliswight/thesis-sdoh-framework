@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>County Finance-Health Analysis Framework - Enhanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #8C1D40 0%, #6B1530 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-left: 4px solid #8C1D40;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+        
+        .section h3 {
+            color: #8C1D40;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        select, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #8C1D40;
+        }
+        
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        
+        .checkbox-item:hover, .radio-item:hover {
+            background: #fff;
+        }
+        
+        input[type="checkbox"], input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .nested-categories {
+            margin-left: 30px;
+            margin-top: 10px;
+            display: none;
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .nested-categories.show {
+            display: block;
+        }
+        
+        .search-box {
+            margin-bottom: 15px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .category-tree {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #fafafa;
+            border-radius: 4px;
+        }
+        
+        .tip {
+            background: #FFF8E1;
+            border-left: 4px solid #FFC627;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .tip::before {
+            content: "💡 ";
+        }
+        
+        .button-primary {
+            background: linear-gradient(135deg, #8C1D40 0%, #6B1530 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+            margin: 30px auto;
+        }
+        
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(140, 29, 64, 0.3);
+        }
+        
+        .button-secondary {
+            background: white;
+            color: #8C1D40;
+            border: 2px solid #8C1D40;
+            padding: 12px 30px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 10px auto;
+            display: block;
+        }
+        
+        .button-secondary:hover {
+            background: #8C1D40;
+            color: white;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #8C1D40;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .preview-table {
+            display: none;
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+        
+        .preview-table.show {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #8C1D40;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .download-btn {
+            background: #FFC627;
+            color: #333;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .download-btn:hover {
+            background: #FFD700;
+            transform: translateY(-2px);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .controls-highlight {
+            background: #FFF8E1;
+            border: 3px solid #FFC627;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 198, 39, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(255, 198, 39, 0); }
+        }
+        
+        .controls-highlight h4 {
+            color: #8C1D40;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .controls-section {
+            margin-bottom: 20px;
+        }
+        
+        .controls-section h5 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .controls-section.current h5 {
+            color: #2e7d32;
+        }
+        
+        .controls-section.phase1 h5 {
+            color: #f57c00;
+        }
+        
+        .controls-section.phase2 h5 {
+            color: #757575;
+        }
+        
+        .controls-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .controls-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            font-size: 14px;
+        }
+        
+        .controls-list.current li::before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+            font-size: 16px;
+        }
+        
+        .controls-list.phase1 li::before {
+            content: "🔄";
+            position: absolute;
+            left: 0;
+            font-size: 16px;
+        }
+        
+        .controls-list.phase2 li::before {
+            content: "📋";
+            position: absolute;
+            left: 0;
+            font-size: 16px;
+        }
+        
+        .results-preview {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .results-preview.show {
+            display: block;
+        }
+        
+        .result-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .result-section h4 {
+            color: #8C1D40;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #8C1D40;
+        }
+        
+        .bar-chart {
+            margin: 20px 0;
+        }
+        
+        .bar-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .bar-label {
+            width: 150px;
+            font-size: 14px;
+        }
+        
+        .bar-visual {
+            flex: 1;
+            height: 30px;
+            background: linear-gradient(90deg, #8C1D40 0%, #FFC627 100%);
+            border-radius: 4px;
+            position: relative;
+        }
+        
+        .bar-value {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .panel-config {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .year-checkboxes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .mediator-flow {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+        }
+        
+        .mediator-box {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .arrow {
+            font-size: 24px;
+            color: #8C1D40;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- INTERFACE 1: DATA BUILDER -->
+        <div id="interface1">
+            <div class="header">
+                <h1>County Finance Data Builder</h1>
+                <p>Layer 2: Configure Your Dataset</p>
+            </div>
+            
+            <div class="content">
+                <!-- GEOGRAPHY SECTION -->
+                <div class="section">
+                    <h3>📍 Geography</h3>
+                    
+                    <div class="form-group">
+                        <label for="states">Select State(s):</label>
+                        <select id="states" multiple size="8">
+                            <option value="all">✓ All States</option>
+                            <option value="AL">Alabama</option>
+                            <option value="AK">Alaska</option>
+                            <option value="AZ">Arizona</option>
+                            <option value="AR">Arkansas</option>
+                            <option value="CA">California</option>
+                            <option value="CO">Colorado</option>
+                            <option value="CT">Connecticut</option>
+                            <option value="DE">Delaware</option>
+                            <option value="FL">Florida</option>
+                            <option value="GA">Georgia</option>
+                        </select>
+                        <div class="tip">Select multiple states for regional analysis (e.g., AZ + CA + NV = Southwest)</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Government Entity:</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" name="entity" value="county_area" id="county_area">
+                                <label for="county_area">County Area (all governments within county boundaries)</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" name="entity" value="county_govt" id="county_govt" checked>
+                                <label for="county_govt">County Government (county executive only)</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" name="entity" value="cities" id="cities">
+                                <label for="cities">Cities/Towns</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" name="entity" value="school" id="school">
+                                <label for="school">School Districts</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" name="entity" value="special" id="special">
+                                <label for="special">Special Districts</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- TIME PERIOD SECTION - ENHANCED WITH PANEL DATA -->
+                <div class="section">
+                    <h3>📅 Time Period</h3>
+                    
+                    <div class="form-group">
+                        <label>Data Structure:</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" name="timeStructure" value="single" id="timeSingle" checked>
+                                <label for="timeSingle">Single Year (Cross-Sectional)</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" name="timeStructure" value="panel" id="timePanel">
+                                <label for="timePanel">Panel Data (Multiple Years)</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Single Year Config -->
+                    <div id="singleYearConfig" class="panel-config">
+                        <div class="form-group">
+                            <label for="singleYear">Select Year:</label>
+                            <select id="singleYear">
+                                <option value="2005">2005</option>
+                                <option value="2006">2006</option>
+                                <option value="2007">2007</option>
+                                <option value="2008" selected>2008</option>
+                                <option value="2009">2009</option>
+                                <option value="2010">2010</option>
+                                <option value="2011">2011</option>
+                                <option value="2012">2012</option>
+                                <option value="2013">2013</option>
+                                <option value="2014">2014</option>
+                                <option value="2015">2015</option>
+                                <option value="2016">2016</option>
+                                <option value="2017">2017</option>
+                                <option value="2018">2018</option>
+                                <option value="2019">2019</option>
+                            </select>
+                        </div>
+                        <div class="tip">Single year enables: OLS regression, descriptive statistics, correlation analysis</div>
+                    </div>
+                    
+                    <!-- Panel Data Config -->
+                    <div id="panelYearConfig" class="panel-config hidden">
+                        <label>Select Years (check multiple):</label>
+                        <div class="year-checkboxes">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="y2005" value="2005">
+                                <label for="y2005">2005</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="y2008" value="2008" checked>
+                                <label for="y2008">2008</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="y2011" value="2011" checked>
+                                <label for="y2011">2011</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="y2014" value="2014" checked>
+                                <label for="y2014">2014</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="y2017" value="2017" checked>
+                                <label for="y2017">2017</label>
+                            </div>
+                        </div>
+                        <div class="tip">Panel data enables: Fixed effects, random effects, difference-in-differences, testing multiple lags simultaneously</div>
+                    </div>
+                </div>
+                
+                <!-- FINANCE DATA SECTION - ENHANCED WITH DISAGGREGATION -->
+                <div class="section">
+                    <h3>💰 Finance Data</h3>
+                    
+                    <div class="form-group">
+                        <label>Budget Component:</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="expenditures" checked>
+                                <label for="expenditures">Expenditures</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="revenues">
+                                <label for="revenues">Revenues</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="debt">
+                                <label for="debt">Debt</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="cash">
+                                <label for="cash">Cash & Securities</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Spending Categories:</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" name="categories" value="aggregated" id="cat_agg" checked>
+                                <label for="cat_agg"><strong>Aggregated</strong> (test as combined variable)</label>
+                            </div>
+                            <div style="margin-left: 30px; font-size: 13px; color: #666;">
+                                Social Services = education + welfare + housing<br>
+                                Infrastructure = parks + sewerage + roads
+                            </div>
+                            
+                            <div class="radio-item" style="margin-top: 15px;">
+                                <input type="radio" name="categories" value="granular" id="cat_gran">
+                                <label for="cat_gran"><strong>Granular</strong> (20 major categories)</label>
+                            </div>
+                            
+                            <div class="radio-item" style="margin-top: 15px;">
+                                <input type="radio" name="categories" value="disaggregated" id="cat_disagg">
+                                <label for="cat_disagg"><strong>Disaggregated</strong> (test line items separately)</label>
+                            </div>
+                            
+                            <div class="radio-item">
+                                <input type="radio" name="categories" value="custom" id="cat_custom">
+                                <label for="cat_custom"><strong>Custom Selection</strong> (200+ line items)</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Custom Categories Nested -->
+                        <div id="customCategories" class="nested-categories">
+                            <div class="search-box">
+                                <input type="text" id="categorySearch" placeholder="🔍 Search categories...">
+                            </div>
+                            <div class="category-tree">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="social_all">
+                                    <label for="social_all"><strong>Social Services (aggregated)</strong></label>
+                                </div>
+                                <div style="margin-left: 20px;">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="social-item">
+                                        <label>C416 - Elementary Education Capital Outlay</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="social-item">
+                                        <label>C417 - Secondary Education Construction</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="social-item">
+                                        <label>C44 - Libraries</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="social-item">
+                                        <label>E61 - Housing Programs</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="social-item">
+                                        <label>Welfare - Cash Assistance</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="checkbox-item" style="margin-top: 10px;">
+                                    <input type="checkbox" id="infra_all">
+                                    <label for="infra_all"><strong>Infrastructure (aggregated)</strong></label>
+                                </div>
+                                <div style="margin-left: 20px;">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="infra-item">
+                                        <label>E45 - Parks & Recreation</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="infra-item">
+                                        <label>E79 - Sewerage</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="infra-item">
+                                        <label>E80 - Solid Waste</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" class="infra-item">
+                                        <label>Highways</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tip">Disaggregation allows testing whether spending types have different lag structures (e.g., parks = 3yr, education = 10yr)</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Generate Button -->
+                <button class="button-primary" onclick="generateDataset()">Generate Dataset</button>
+                
+                <!-- Loading Animation -->
+                <div id="loading1" class="loading">
+                    <div class="spinner"></div>
+                    <p>Processing your query...</p>
+                    <p style="font-size: 14px; color: #666;">Applying crosswalks and standardizing data...</p>
+                </div>
+                
+                <!-- Preview Table -->
+                <div id="dataPreview" class="preview-table">
+                    <h3 style="color: #8C1D40; margin-bottom: 20px;">✓ Preview: Clean Dataset</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>year</th>
+                                <th>state</th>
+                                <th>county</th>
+                                <th>gov_type</th>
+                                <th>category</th>
+                                <th>sdoh_group</th>
+                                <th>amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2008</td>
+                                <td>01</td>
+                                <td>001</td>
+                                <td>5</td>
+                                <td>education</td>
+                                <td>social</td>
+                                <td>5,210,000</td>
+                            </tr>
+                            <tr>
+                                <td>2008</td>
+                                <td>01</td>
+                                <td>001</td>
+                                <td>5</td>
+                                <td>parks</td>
+                                <td>infrastructure</td>
+                                <td>872,000</td>
+                            </tr>
+                            <tr>
+                                <td>2008</td>
+                                <td>01</td>
+                                <td>002</td>
+                                <td>5</td>
+                                <td>education</td>
+                                <td>social</td>
+                                <td>87,497,000</td>
+                            </tr>
+                            <tr>
+                                <td>2008</td>
+                                <td>01</td>
+                                <td>002</td>
+                                <td>5</td>
+                                <td>sewerage</td>
+                                <td>infrastructure</td>
+                                <td>1,200,000</td>
+                            </tr>
+                            <tr>
+                                <td>2008</td>
+                                <td>04</td>
+                                <td>013</td>
+                                <td>5</td>
+                                <td>education</td>
+                                <td>social</td>
+                                <td>125,000,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="download-buttons">
+                        <button class="download-btn">📥 Download CSV</button>
+                        <button class="download-btn">📥 Download Excel</button>
+                        <button class="download-btn">📥 R Code to Reproduce</button>
+                    </div>
+                    
+                    <button class="button-secondary" onclick="showInterface2()">Continue to Analysis →</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- INTERFACE 2: ANALYSIS BUILDER -->
+        <div id="interface2" class="hidden">
+            <div class="header">
+                <h1>Analysis Configuration</h1>
+                <p>Layer 3: Build Your Model</p>
+            </div>
+            
+            <div class="content">
+                <!-- UPLOAD DATA SECTION -->
+                <div class="section">
+                    <h3>📂 Data Source</h3>
+                    <div class="form-group">
+                        <label>Dataset from Data Builder:</label>
+                        <input type="text" value="model_data_clean.csv" readonly>
+                        <div class="tip">Using dataset generated in previous step (n=216 counties)</div>
+                    </div>
+                </div>
+                
+                <!-- HEALTH OUTCOME SECTION - ENHANCED WITH PHASED CONTROLS -->
+                <div class="section">
+                    <h3>🏥 Health Outcome</h3>
+                    <div class="form-group">
+                        <label for="outcome">Select Outcome:</label>
+                        <select id="outcome" onchange="updateControls()">
+                            <option value="">-- Select an outcome --</option>
+                            <option value="diabetes">Diabetes Incidence (CDC)</option>
+                            <option value="diabetes_prev">Diabetes Prevalence (CDC)</option>
+                            <option value="hypertension">Hypertension (NHANES)</option>
+                            <option value="copd">COPD (CDC)</option>
+                            <option value="custom">Custom (upload your own)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Auto-Triggered Controls - ENHANCED -->
+                    <div id="autoControls" class="hidden">
+                        <div class="controls-highlight">
+                            <h4>✓ Auto-Triggered Controls for <span id="outcomeName"></span>:</h4>
+                            
+                            <div id="controlsContent">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                            
+                            <div class="tip">Controls automatically added based on clinical literature and data availability</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- TIME LAG SECTION - ENHANCED -->
+                <div class="section">
+                    <h3>⏰ Time Lag</h3>
+                    <div class="form-group">
+                        <label for="lagStructure">Lag Structure:</label>
+                        <select id="lagStructure">
+                            <option value="single">Single lag (test one time period)</option>
+                            <option value="multiple">Multiple lags (test several simultaneously)</option>
+                        </select>
+                    </div>
+                    
+                    <div id="singleLagConfig" class="panel-config">
+                        <label for="lag">Lag between spending and outcome:</label>
+                        <select id="lag">
+                            <option value="1">1 year</option>
+                            <option value="3" selected>3 years (recommended for pilot)</option>
+                            <option value="5">5 years</option>
+                            <option value="10">10 years</option>
+                        </select>
+                    </div>
+                    
+                    <div id="multipleLagConfig" class="panel-config hidden">
+                        <label>Select lags to test:</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="lag1" checked>
+                                <label for="lag1">1 year</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="lag3" checked>
+                                <label for="lag3">3 years</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="lag5" checked>
+                                <label for="lag5">5 years</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="lag10">
+                                <label for="lag10">10 years</label>
+                            </div>
+                        </div>
+                        <div class="tip">Tests whether different spending types matter at different time horizons (e.g., parks = 3yr, education = 10yr)</div>
+                    </div>
+                </div>
+                
+                <!-- MODEL TYPE SECTION -->
+                <div class="section">
+                    <h3>📊 Model Type</h3>
+                    <div class="form-group">
+                        <label for="modelType">Analysis Type:</label>
+                        <select id="modelType">
+                            <optgroup label="Single Year Available:">
+                                <option value="descriptive">Descriptive Statistics</option>
+                                <option value="correlation">Correlation Analysis</option>
+                                <option value="ols" selected>OLS Regression (cross-sectional)</option>
+                            </optgroup>
+                            <optgroup label="Panel Data Required:">
+                                <option value="fe" disabled>Fixed Effects Model (need 2+ years)</option>
+                                <option value="re" disabled>Random Effects Model (need 2+ years)</option>
+                                <option value="did" disabled>Difference-in-Differences (need 2+ years)</option>
+                            </optgroup>
+                            <optgroup label="Advanced:">
+                                <option value="sem">Structural Equation Model (SEM)</option>
+                                <option value="iv">Instrumental Variables</option>
+                            </optgroup>
+                        </select>
+                        <div class="tip">Model options depend on your data structure. Selected: Single year (2008) = Cross-sectional only</div>
+                    </div>
+                </div>
+                
+                <!-- HETEROGENEITY ANALYSIS - NEW -->
+                <div class="section">
+                    <h3>🔍 Heterogeneity Analysis (Optional)</h3>
+                    <p style="margin-bottom: 15px; font-size: 14px; color: #666;">Test whether spending effects vary by subgroups:</p>
+                    
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="het_medicaid">
+                            <label for="het_medicaid">Medicaid expansion status (post-2014)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="het_urban">
+                            <label for="het_urban">Urban/Rural (RUCC codes)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="het_region">
+                            <label for="het_region">Census Region (Northeast, South, Midwest, West)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="het_poverty">
+                            <label for="het_poverty">State poverty rate (above/below median)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="het_custom">
+                            <label for="het_custom">Custom (define your own subgroups)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="tip">Requires interaction terms in regression. Example: Does spending reduce diabetes MORE in Medicaid expansion states?</div>
+                </div>
+                
+                <!-- MEDIATION ANALYSIS - NEW -->
+                <div class="section">
+                    <h3>🔗 Mediation / Pathway Analysis (Optional)</h3>
+                    <p style="margin-bottom: 15px; font-size: 14px; color: #666;">Test indirect pathways:</p>
+                    
+                    <div class="mediator-flow">
+                        <div class="mediator-box">Spending</div>
+                        <div class="arrow">→</div>
+                        <select id="mediatorSelect" style="padding: 10px; border-radius: 4px; border: 2px solid #ddd;">
+                            <option value="">-- Select mediator --</option>
+                            <option value="unemployment">Unemployment rate</option>
+                            <option value="uninsured">% Uninsured</option>
+                            <option value="obesity">Obesity prevalence</option>
+                            <option value="inactivity">Physical inactivity</option>
+                            <option value="custom">Custom (upload data)</option>
+                        </select>
+                        <div class="arrow">→</div>
+                        <div class="mediator-box">Diabetes</div>
+                    </div>
+                    
+                    <div class="checkbox-group" style="margin-top: 15px;">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="sem_multiple">
+                            <label for="sem_multiple">Test multiple mediators simultaneously (requires SEM)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="tip">Simple mediation uses correlation products. Multiple mediators require Structural Equation Modeling.</div>
+                </div>
+                
+                <!-- Run Analysis Button -->
+                <button class="button-primary" onclick="runAnalysis()">Run Analysis</button>
+                
+                <!-- Loading Animation -->
+                <div id="loading2" class="loading">
+                    <div class="spinner"></div>
+                    <p>Running statistical analysis...</p>
+                    <p style="font-size: 14px; color: #666;">Computing correlations, fitting model, generating diagnostics...</p>
+                </div>
+                
+                <!-- Results Preview -->
+                <div id="resultsPreview" class="results-preview">
+                    <h3 style="color: #8C1D40; margin-bottom: 25px;">📈 Analysis Results</h3>
+                    
+                    <div class="result-section">
+                        <h4>Model Summary</h4>
+                        <div class="stat-grid">
+                            <div class="stat-box">
+                                <div class="stat-label">Model Type</div>
+                                <div class="stat-value" style="font-size: 16px;">OLS Regression</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Outcome</div>
+                                <div class="stat-value" style="font-size: 16px;">Diabetes 2011</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Sample Size</div>
+                                <div class="stat-value">n = 216</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">R²</div>
+                                <div class="stat-value">0.40</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h4>Main Finding</h4>
+                        <p style="padding: 15px; background: #FFF8E1; border-radius: 6px; margin-top: 10px;">
+                            <strong>No significant association</strong> between county spending (2008) and diabetes incidence (2011) in this sample.
+                        </p>
+                        <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 6px;">
+                            <strong>Spending → Diabetes:</strong> r = 0.08, p = 0.24 (not significant)<br>
+                            <strong>R² < 0.01</strong> (spending explains <1% of variance)
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h4>What DOES Predict Diabetes?</h4>
+                        <p style="margin-bottom: 15px;">Standardized Coefficients (β):</p>
+                        <div class="bar-chart">
+                            <div class="bar-item">
+                                <div class="bar-label">% Age 65+</div>
+                                <div class="bar-visual" style="width: 92%;">
+                                    <div class="bar-value">β = 0.46 ***</div>
+                                </div>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar-label">Obesity %</div>
+                                <div class="bar-visual" style="width: 50%;">
+                                    <div class="bar-value">β = 0.25 **</div>
+                                </div>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar-label">Inactivity %</div>
+                                <div class="bar-visual" style="width: 36%;">
+                                    <div class="bar-value">β = 0.18 *</div>
+                                </div>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar-label">Spending</div>
+                                <div class="bar-visual" style="width: 16%; opacity: 0.5;">
+                                    <div class="bar-value">β = 0.08 (ns)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 15px; font-size: 14px; color: #666;">
+                            <strong>Full Model R² = 0.40</strong> (explains 40% of diabetes variance)
+                        </p>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h4>Indirect Pathways?</h4>
+                        <p style="margin-bottom: 10px;">Mediation Analysis: Spending → Unemployment → Diabetes</p>
+                        <div style="padding: 15px; background: #f8f9fa; border-radius: 6px;">
+                            Spending → Unemployment: r = 0.19<br>
+                            Unemployment → Diabetes: r = 0.15<br>
+                            <strong>Correlation product: 0.029</strong> (very weak mediation)
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h4>Interpretation: Four Possible Explanations</h4>
+                        <ol style="padding-left: 20px; line-height: 1.8;">
+                            <li><strong>True null:</strong> 3-year lag too short for upstream effects</li>
+                            <li><strong>Underpowered:</strong> n=216 too small to detect r=0.08 effects</li>
+                            <li><strong>Aggregation:</strong> Combining spending types masks heterogeneity</li>
+                            <li><strong style="text-decoration: line-through;">Mediator suppression:</strong> Ruled out (controls didn't change coefficient)</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="download-buttons">
+                        <button class="download-btn">📥 Regression Table (CSV)</button>
+                        <button class="download-btn">📥 Diagnostic Plots</button>
+                        <button class="download-btn">📥 Correlation Matrix</button>
+                        <button class="download-btn">📥 R Code to Reproduce</button>
+                    </div>
+                    
+                    <button class="button-secondary" onclick="resetToInterface1()">← Start New Analysis</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Panel vs Single Year Toggle
+        document.getElementById('timeSingle').addEventListener('change', function() {
+            if(this.checked) {
+                document.getElementById('singleYearConfig').classList.remove('hidden');
+                document.getElementById('panelYearConfig').classList.add('hidden');
+            }
+        });
+        
+        document.getElementById('timePanel').addEventListener('change', function() {
+            if(this.checked) {
+                document.getElementById('singleYearConfig').classList.add('hidden');
+                document.getElementById('panelYearConfig').classList.remove('hidden');
+            }
+        });
+        
+        // Lag Structure Toggle
+        document.getElementById('lagStructure').addEventListener('change', function() {
+            if(this.value === 'single') {
+                document.getElementById('singleLagConfig').classList.remove('hidden');
+                document.getElementById('multipleLagConfig').classList.add('hidden');
+            } else {
+                document.getElementById('singleLagConfig').classList.add('hidden');
+                document.getElementById('multipleLagConfig').classList.remove('hidden');
+            }
+        });
+        
+        // Show custom categories when custom radio selected
+        document.getElementById('cat_custom').addEventListener('change', function() {
+            if(this.checked) {
+                document.getElementById('customCategories').classList.add('show');
+            }
+        });
+        
+        document.getElementById('cat_agg').addEventListener('change', function() {
+            if(this.checked) {
+                document.getElementById('customCategories').classList.remove('show');
+            }
+        });
+        
+        document.getElementById('cat_gran').addEventListener('change', function() {
+            if(this.checked) {
+                document.getElementById('customCategories').classList.remove('show');
+            }
+        });
+        
+        document.getElementById('cat_disagg').addEventListener('change', function() {
+            if(this.checked) {
+                document.getElementById('customCategories').classList.remove('show');
+            }
+        });
+        
+        // Generate Dataset Function
+        function generateDataset() {
+            document.querySelector('.button-primary').style.display = 'none';
+            document.getElementById('loading1').classList.add('show');
+            
+            setTimeout(function() {
+                document.getElementById('loading1').classList.remove('show');
+                document.getElementById('dataPreview').classList.add('show');
+            }, 2000);
+        }
+        
+        // Transition to Interface 2
+        function showInterface2() {
+            document.getElementById('interface1').classList.add('hidden');
+            document.getElementById('interface2').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+        
+        // Update Controls based on Outcome Selection - ENHANCED
+        function updateControls() {
+            const outcome = document.getElementById('outcome').value;
+            const controlsDiv = document.getElementById('autoControls');
+            const controlsContent = document.getElementById('controlsContent');
+            const outcomeName = document.getElementById('outcomeName');
+            
+            if(outcome === '') {
+                controlsDiv.classList.add('hidden');
+                return;
+            }
+            
+            controlsDiv.classList.remove('hidden');
+            
+            const controlSets = {
+                'diabetes': {
+                    name: 'Diabetes',
+                    current: [
+                        'Age distribution (% <18, % 65+)',
+                        'Race (% Black, % White)',
+                        'Obesity prevalence',
+                        'Physical inactivity prevalence',
+                        'Unemployment rate',
+                        '% Uninsured (1-year ACS, large counties only)'
+                    ],
+                    phase1: [
+                        '% Uninsured (5-year ACS, all counties)',
+                        'PCP density (physicians per 10K)',
+                        'FQHC availability',
+                        'Baseline diabetes prevalence (2008)',
+                        'Medicaid expansion status'
+                    ],
+                    phase2: [
+                        'Primary care visit rate (Medicare claims)',
+                        'Diabetes screening rate (BRFSS restricted)',
+                        'HbA1c testing rate (Medicare claims)'
+                    ]
+                },
+                'hypertension': {
+                    name: 'Hypertension',
+                    current: [
+                        'Age distribution (% <18, % 65+)',
+                        'Race (% Black, % White)',
+                        'Obesity prevalence',
+                        'Physical inactivity prevalence',
+                        'Unemployment rate',
+                        '% Uninsured'
+                    ],
+                    phase1: [
+                        'Air quality (PM2.5)',
+                        'Urbanicity (RUCC codes)',
+                        'Population density',
+                        'Baseline hypertension prevalence (2008)'
+                    ],
+                    phase2: [
+                        'Blood pressure screening rate (BRFSS)',
+                        'Antihypertensive medication adherence (claims)'
+                    ]
+                },
+                'copd': {
+                    name: 'COPD',
+                    current: [
+                        'Age distribution (% <18, % 65+)',
+                        'Race (% Black, % White)',
+                        'Obesity prevalence',
+                        'Physical inactivity prevalence',
+                        'Unemployment rate',
+                        '% Uninsured'
+                    ],
+                    phase1: [
+                        'Air quality (PM2.5, Ozone)',
+                        'Smoking prevalence',
+                        'Occupational exposure (% manufacturing)',
+                        'Urbanicity (RUCC codes)'
+                    ],
+                    phase2: [
+                        'Spirometry testing rate (Medicare claims)',
+                        'Inhaler prescription rate (claims)'
+                    ]
+                }
+            };
+            
+            if(controlSets[outcome]) {
+                outcomeName.textContent = controlSets[outcome].name;
+                
+                let html = '';
+                
+                // Current Controls
+                html += '<div class="controls-section current">';
+                html += '<h5>Currently Available ✅</h5>';
+                html += '<ul class="controls-list current">';
+                controlSets[outcome].current.forEach(control => {
+                    html += '<li>' + control + '</li>';
+                });
+                html += '</ul></div>';
+                
+                // Phase 1
+                html += '<div class="controls-section phase1">';
+                html += '<h5>Phase 1 Additions (Public Data) 🔄</h5>';
+                html += '<ul class="controls-list phase1">';
+                controlSets[outcome].phase1.forEach(control => {
+                    html += '<li>' + control + '</li>';
+                });
+                html += '</ul></div>';
+                
+                // Phase 2
+                html += '<div class="controls-section phase2">';
+                html += '<h5>Phase 2 Additions (Requires DUA) 📋</h5>';
+                html += '<ul class="controls-list phase2">';
+                controlSets[outcome].phase2.forEach(control => {
+                    html += '<li>' + control + '</li>';
+                });
+                html += '</ul></div>';
+                
+                controlsContent.innerHTML = html;
+            }
+        }
+        
+        // Run Analysis Function
+        function runAnalysis() {
+            document.querySelectorAll('.button-primary')[1].style.display = 'none';
+            document.getElementById('loading2').classList.add('show');
+            
+            setTimeout(function() {
+                document.getElementById('loading2').classList.remove('show');
+                document.getElementById('resultsPreview').classList.add('show');
+            }, 3000);
+        }
+        
+        // Reset to Interface 1
+        function resetToInterface1() {
+            document.getElementById('interface2').classList.add('hidden');
+            document.getElementById('interface1').classList.remove('hidden');
+            
+            document.getElementById('dataPreview').classList.remove('show');
+            document.querySelector('.button-primary').style.display = 'block';
+            
+            document.getElementById('resultsPreview').classList.remove('show');
+            document.querySelectorAll('.button-primary')[1].style.display = 'block';
+            document.getElementById('autoControls').classList.add('hidden');
+            document.getElementById('outcome').value = '';
+            
+            window.scrollTo(0, 0);
+        }
+        
+        // Category search functionality
+        document.getElementById('categorySearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.category-tree .checkbox-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if(text.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
